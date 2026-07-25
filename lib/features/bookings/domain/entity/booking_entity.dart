@@ -10,6 +10,7 @@ class BookingEntity {
   final String time;
   final String status;
   final String fcmToken;
+  final String userName;
 
   BookingEntity({
     required this.id,
@@ -22,6 +23,7 @@ class BookingEntity {
     required this.date,
     required this.time,
     required this.status,
-    required this.fcmToken
+    required this.fcmToken,
+    required this.userName
   });
 }

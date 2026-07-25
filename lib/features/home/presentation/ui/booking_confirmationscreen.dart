@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +62,12 @@ if (user == null) {
   return;
 }
     final token = await FirebaseMessaging.instance.getToken();
-    
+    final userDoc = await FirebaseFirestore.instance
+      .collection('users')
+      .doc(user.uid)
+      .get();
+
+  final userName = userDoc.data()?['name'] ?? "Guest";
   final booking = BookingEntity(
     id: Uuid().v4(),
     serviceId: widget.service.id,
@@ -73,7 +79,8 @@ if (user == null) {
     date: "2026-07-24",
     time: "10:30 AM",
     status: "confirmed",
-    fcmToken: token??""
+    fcmToken: token??"",
+    userName: userName,
   );
 
   context.read<BookingBloc>().add(CreateBookingEvent(booking));
@@ -81,6 +88,7 @@ if (user == null) {
   context.read<BookingBloc>().add(
     GetUserBookingsEvent(user.uid),
   );
+  
   Navigator.pushReplacement(
     context,
     MaterialPageRoute(builder: (_) => CustomNavigationbar(tabindex: 1,)),
@@ -169,15 +177,16 @@ Widget build(BuildContext context) {
                   child: Row(
                     children: [
                       /// ICON
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.content_cut,
-                            color: Colors.blue),
-                      ),
+                      CircleAvatar(
+        radius: 34,
+        backgroundColor: Colors.grey[200],
+        backgroundImage: widget.service.image.isNotEmpty
+            ? NetworkImage(widget.service.image)
+            : null,
+        child:widget. service.image.isEmpty
+            ? const Icon(Icons.person, size: 26)
+            : null,
+      ),
 
                       const SizedBox(width: 12),
 

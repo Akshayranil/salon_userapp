@@ -13,7 +13,8 @@ class BookingModel extends BookingEntity {
     required super.date,
     required super.time,
     required super.status,
-    required super.fcmToken
+    required super.fcmToken,
+    required super.userName,
   });
 
   Map<String, dynamic> toJson() {
@@ -29,7 +30,8 @@ class BookingModel extends BookingEntity {
       "time": time,
       "status": status,
       "createdAt": FieldValue.serverTimestamp(),
-      "fcmToken":fcmToken
+      "fcmToken":fcmToken,
+      "userName" : userName
     };
   }
 
@@ -45,7 +47,8 @@ class BookingModel extends BookingEntity {
       date: json["date"],
       time: json["time"],
       status: json["status"],
-      fcmToken: json["fcmToken"]??""
+      fcmToken: json["fcmToken"]??"",
+      userName: json["userName"]??"James"
     );
   }
 
@@ -61,7 +64,8 @@ class BookingModel extends BookingEntity {
       date: entity.date,
       time: entity.time,
       status: entity.status,
-      fcmToken: entity.fcmToken
+      fcmToken: entity.fcmToken,
+      userName: entity.userName
     );
   }
 }
