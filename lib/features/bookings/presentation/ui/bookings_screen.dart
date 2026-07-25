@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_app/core/constant_colors.dart';
 import 'package:salon_app/features/bookings/presentation/bloc/booking_bloc.dart';
+import 'package:salon_app/features/bookings/presentation/widgets/helper_widgets.dart';
 
 class BookingScreen extends StatelessWidget {
   const BookingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final userId = FirebaseAuth.instance.currentUser!.uid;
+    
 
-    context.read<BookingBloc>().add(GetUserBookingsEvent(userId));
+  
 
     return Scaffold(
       appBar: AppBar(title: Text("My bookings",style: TextStyle(color: AppColor.secondary),),centerTitle: true,backgroundColor: AppColor.primary,iconTheme: IconThemeData(color: AppColor.secondary)),
@@ -27,55 +28,155 @@ class BookingScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 final b = state.bookings[index];
 
-                return Container(
-                  margin: EdgeInsets.all(10),
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.purple, Colors.deepPurple],
+                return TweenAnimationBuilder(
+  duration: Duration(milliseconds: 500 + (index * 100)),
+  tween: Tween<double>(begin: 0, end: 1),
+  curve: Curves.easeOutCubic,
+  builder: (context, value, child) {
+    return Opacity(
+      opacity: value,
+      child: Transform.translate(
+        offset: Offset(0, 30 * (1 - value)), // slide up
+        child: child,
+      ),
+    );
+  },
+
+  child: Container(
+    margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.08),
+          blurRadius: 20,
+          offset: const Offset(0, 10),
+        ),
+      ],
+    ),
+
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+
+      child: Container(
+        padding: const EdgeInsets.all(16),
+
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColor.primary.withOpacity(0.95),
+              AppColor.primary,
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            /// 🔥 TOP ROW
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    b.serviceName,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
                     ),
-                    borderRadius: BorderRadius.circular(15),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        b.serviceName,
-                        style: TextStyle(
-                            fontSize: 20,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text("Staff: ${b.staffName}",
-                          style: TextStyle(color: Colors.white)),
-                      Text("Date: ${b.date}",
-                          style: TextStyle(color: Colors.white)),
-                      Text("Time: ${b.time}",
-                          style: TextStyle(color: Colors.white)),
-                      SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text("₹${b.amount}",
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold)),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.green,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(b.status,
-                                style: TextStyle(color: Colors.white)),
-                          )
-                        ],
-                      )
-                    ],
+                ),
+
+                /// STATUS BADGE
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: getStatusColor(b.status),
+                    borderRadius: BorderRadius.circular(30),
                   ),
-                );
+                  child: Text(
+                    b.status,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            /// 🔹 DETAILS
+            Row(
+              children: [
+                Expanded(child: iconText(Icons.person, b.staffName)),
+                Expanded(child: iconText(Icons.calendar_today, b.date)),
+              ],
+            ),
+
+            const SizedBox(height: 6),
+
+            iconText(Icons.access_time, b.time),
+
+            const SizedBox(height: 14),
+
+            /// 🔥 DIVIDER EFFECT
+            Container(
+              height: 1,
+              color: Colors.white.withOpacity(0.2),
+            ),
+
+            const SizedBox(height: 12),
+
+            /// 🔥 BOTTOM ROW
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+
+                /// 💰 PRICE
+                Text(
+                  "₹${b.amount}",
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+
+                /// ACTION BUTTON (optional upgrade)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    "View",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+);
               },
             );
           }

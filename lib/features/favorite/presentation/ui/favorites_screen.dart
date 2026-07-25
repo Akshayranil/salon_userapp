@@ -3,17 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_app/core/constant_colors.dart';
 import 'package:salon_app/features/favorite/presentation/bloc/favorites_bloc.dart';
 import 'package:salon_app/features/home/domain/entity/service_entity.dart';
+import 'package:salon_app/features/home/presentation/ui/service_detailscreen.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<FavoritesBloc>().add(
-        LoadFavoritesEvent(),
-      );
+      context.read<FavoritesBloc>().add(LoadFavoritesEvent());
     });
 
     return Scaffold(
@@ -23,7 +21,10 @@ class FavoritesScreen extends StatelessWidget {
         elevation: 0,
         title: const Text(
           "Your Favorites ",
-          style: TextStyle(fontWeight: FontWeight.bold,color: AppColor.secondary),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColor.secondary,
+          ),
         ),
         centerTitle: true,
         backgroundColor: AppColor.primary,
@@ -31,7 +32,6 @@ class FavoritesScreen extends StatelessWidget {
 
       body: BlocBuilder<FavoritesBloc, FavoritesState>(
         builder: (context, state) {
-
           /// 🔄 LOADING
           if (state is FavoritesLoading) {
             return const Center(child: CircularProgressIndicator());
@@ -44,7 +44,6 @@ class FavoritesScreen extends StatelessWidget {
 
           /// 📦 LOADED
           if (state is FavoritesLoaded) {
-
             /// 🪹 EMPTY STATE
             if (state.favorites.isEmpty) {
               return _buildEmptyState();
@@ -66,110 +65,177 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 
-  /// ❤️ FAVORITE CARD UI (UNCHANGED ✨)
   Widget _favoriteCard(BuildContext context, ServiceEntity service) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      height: 120,
+    return TweenAnimationBuilder(
+      duration: const Duration(milliseconds: 500),
+      tween: Tween<double>(begin: 0, end: 1),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 20 * (1 - value)), // smooth slide up
+            child: child,
+          ),
+        );
+      },
 
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          )
-        ],
-      ),
-
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          children: [
-
-            /// 🖼 IMAGE
-            Positioned.fill(
-              child: Image.network(
-                service.image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.image, size: 40),
-                ),
-              ),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ServiceDetailScreen(service: service),
             ),
+          );
+        },
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          height: 130,
 
-            /// 🌑 GRADIENT OVERLAY
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.black.withOpacity(0.6),
-                      Colors.transparent,
-                    ],
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+
+            child: Stack(
+              children: [
+                /// 🖼 IMAGE
+                Positioned.fill(
+                  child: Image.network(
+                    service.image,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: Colors.grey[300],
+                      child: const Icon(Icons.image, size: 40),
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            /// 🧾 CONTENT
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+                /// 🌑 STRONGER PREMIUM OVERLAY
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.black.withOpacity(0.75),
+                          Colors.black.withOpacity(0.2),
+                          Colors.transparent,
+                        ],
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                      ),
+                    ),
+                  ),
+                ),
 
-                  /// TEXT
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                /// ✨ GLASS EFFECT TOP STRIP
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    height: 40,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.white.withOpacity(0.15),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                /// 🧾 CONTENT
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 14,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        service.name,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      /// 🔤 TEXT SECTION
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            service.name,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+
+                          const SizedBox(height: 6),
+
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              "₹${service.price}",
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "₹${service.price}",
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
+
+                      /// ❤️ PREMIUM FAVORITE BUTTON
+                      GestureDetector(
+                        onTap: () {
+                          context.read<FavoritesBloc>().add(
+                            ToggleFavoriteEvent(service),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [Colors.redAccent, Colors.red],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.red.withOpacity(0.4),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.favorite,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ],
                   ),
-
-                  /// ❤️ REMOVE BUTTON
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.favorite,
-                        color: Colors.red,
-                      ),
-                      onPressed: () {
-                        context.read<FavoritesBloc>().add(
-                          ToggleFavoriteEvent(service),
-                        );
-                      },
-                    ),
-                  )
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

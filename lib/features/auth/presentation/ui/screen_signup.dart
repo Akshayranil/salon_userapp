@@ -23,37 +23,37 @@ class SignUpScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: EdgeInsets.only(top: 112),
-                    child: Text('Create Your Style Journey',style: TextStyle(fontSize: 24,fontWeight: FontWeight.bold,color: AppColor.primary ), )),
+                    padding: EdgeInsets.only(top: 130),
+                    child: Text('Create Your Style Journey',style: TextStyle(fontSize: 28,fontWeight: FontWeight.bold,color: AppColor.primary ), )),
                   Padding(
                     padding: EdgeInsets.all(20),
                     child: Text('Sign up now!',style: TextStyle(fontSize: 24,fontWeight: FontWeight.bold,color: AppColor.primary),)),
-                  Padding(
-                    padding: EdgeInsets.all(20),
-                    child: TextField(
-                      controller: namecontroller,
-                      decoration:  InputDecoration(labelText: "Username",border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10)
-                      ),
-                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(
-                          color: AppColor.primary,
-                          width: 1.5
-                        )
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(
-                          color: Colors.grey
-                        )
-                      )
-                      ),
-                    ),
-                  ),
+                  // Padding(
+                  //   padding: EdgeInsets.all(20),
+                  //   child: TextField(
+                  //     controller: namecontroller,
+                  //     decoration:  InputDecoration(labelText: "Username",border: OutlineInputBorder(
+                  //       borderRadius: BorderRadius.circular(10)
+                  //     ),
+                  //      focusedBorder: OutlineInputBorder(
+                  //       borderRadius: BorderRadius.circular(10),
+                  //       borderSide: BorderSide(
+                  //         color: AppColor.primary,
+                  //         width: 1.5
+                  //       )
+                  //     ),
+                  //     enabledBorder: OutlineInputBorder(
+                  //       borderRadius: BorderRadius.circular(10),
+                  //       borderSide: BorderSide(
+                  //         color: Colors.grey
+                  //       )
+                  //     )
+                  //     ),
+                  //   ),
+                  // ),
             
                   Padding(
-                    padding: EdgeInsets.only(left: 20,right: 20),
+                    padding: EdgeInsets.only(left: 20,right: 20,top: 40),
                     child: TextField(
                       controller: emailcontroller,
                       decoration:  InputDecoration(labelText: "Email",border: OutlineInputBorder(

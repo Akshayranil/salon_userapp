@@ -1,8 +1,9 @@
-
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_app/core/constant_colors.dart';
+import 'package:salon_app/core/custom_navigationbar.dart';
 import 'package:salon_app/features/auth/presentation/ui/screen_login.dart';
-
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -31,12 +32,28 @@ class _SplashScreenState extends State<SplashScreen>
       end: 1.25,
     ).animate(CurvedAnimation(parent: controller, curve: Curves.easeInOut));
 
-    Future.delayed(Duration(seconds: 5)).then((_) {
-      Navigator.pushReplacement(
-        // ignore: use_build_context_synchronously
-        context,
-        MaterialPageRoute(builder: (context) => LoginScreen()),
-      );
+    Future.delayed(Duration(seconds: 5)).then((_) async {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final doc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get();
+        print(doc.data());
+        final hasProfile = doc.exists && doc.data() != null;
+        if (hasProfile) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => CustomNavigationbar()),
+          );
+        }
+      } else {
+        Navigator.pushReplacement(
+          // ignore: use_build_context_synchronously
+          context,
+          MaterialPageRoute(builder: (context) => LoginScreen()),
+        );
+      }
     });
   }
 
@@ -60,7 +77,6 @@ class _SplashScreenState extends State<SplashScreen>
               scale: animation,
               child: Image.asset('assets/salon_bglogo.png'),
             ),
-            
           ],
         ),
       ),

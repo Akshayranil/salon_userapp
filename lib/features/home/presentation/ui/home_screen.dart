@@ -121,6 +121,7 @@ import 'package:salon_app/features/favorite/presentation/bloc/favorites_bloc.dar
 import 'package:salon_app/features/home/domain/entity/service_entity.dart';
 import 'package:salon_app/features/home/presentation/bloc/service_user_bloc.dart';
 import 'package:salon_app/features/home/presentation/ui/service_detailscreen.dart';
+import 'package:salon_app/features/home/presentation/widgets/live_time.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -160,34 +161,110 @@ class HomeScreen extends StatelessWidget {
 
           if (state is ServicesLoaded) {
 
-            return GridView.builder(
-              padding: const EdgeInsets.all(12),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.75,
-              ),
-              itemCount: state.services.length,
-              itemBuilder: (context, index) {
+           return Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
 
-                final service = state.services[index];
+    SizedBox(height: 10,),
+    /// 👋 HEADER (IMPROVED)
+Padding(
+  padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+  child: Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          AppColor.primary.withOpacity(0.9),
+          AppColor.primary,
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: BorderRadius.circular(18),
+      boxShadow: [
+        BoxShadow(
+          color: AppColor.primary.withOpacity(0.25),
+          blurRadius: 12,
+          offset: Offset(0, 6),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+           "${getGreeting()} ",
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: AppColor.secondary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          "What service do you need today?",
+          style: TextStyle(
+            fontSize: 14,
+            color: AppColor.secondary.withOpacity(0.9),
+          ),
+        ),
+      ],
+    ),
+  ),
+),
+SizedBox(height: 30,),
+    /// 🔥 OPTIONAL: SECTION TITLE
+    /// 🔥 SECTION TITLE (IMPROVED)
+Padding(
+  padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+  child: Text(
+        "Popular Services",
+        style: TextStyle(
+          fontSize: 26,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      
+    
+  
+),
 
-                return GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ServiceDetailScreen(service: service),
-                      ),
-                    );
-                  },
-                  child: _serviceCard(context, service),
-                );
-              },
-            );
+
+    const SizedBox(height: 10),
+
+    /// 🧾 GRID (IMPORTANT: wrap with Expanded)
+    Expanded(
+      child: GridView.builder(
+        padding: const EdgeInsets.all(12),
+        gridDelegate:
+            const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 0.75,
+        ),
+        itemCount: state.services.length,
+        itemBuilder: (context, index) {
+          final service = state.services[index];
+
+          return GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ServiceDetailScreen(service: service),
+                ),
+              );
+            },
+            child: _serviceCard(context, service),
+          );
+        },
+      ),
+    ),
+  ],
+);
           }
 
           return const SizedBox();
@@ -199,47 +276,67 @@ class HomeScreen extends StatelessWidget {
   /// 🌟 MODERN SERVICE CARD
   Widget _serviceCard(BuildContext context, ServiceEntity service) {
 
-    final isFav = context
-        .watch<FavoritesBloc>()
-        .favorites
-        .any((e) => e.id == service.id);
+  final isFav = context
+      .watch<FavoritesBloc>()
+      .favorites
+      .any((e) => e.id == service.id);
 
-    return Container(
+  return TweenAnimationBuilder(
+    duration: const Duration(milliseconds: 250),
+    tween: Tween<double>(begin: 0.95, end: 1),
+    builder: (context, scale, child) {
+      return Transform.scale(scale: scale, child: child);
+    },
+
+    child: Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          )
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
         ],
       ),
 
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
 
-            /// 🖼 IMAGE
+            /// 🖼 IMAGE WITH LOADING FEEL
             Positioned.fill(
-              child: Image.network(
-                service.image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.image, size: 40),
+              child: Hero(
+                tag: service.id,
+                child: Image.network(
+                  service.image,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return Container(
+                      color: Colors.grey.shade300,
+                      child: const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    );
+                  },
+                  errorBuilder: (_, __, ___) => Container(
+                    color: Colors.grey[300],
+                    child: const Icon(Icons.image, size: 40),
+                  ),
                 ),
               ),
             ),
 
-            /// 🌑 GRADIENT
+            /// 🌑 PREMIUM GRADIENT
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.black.withOpacity(0.6),
+                      Colors.black.withOpacity(0.75),
+                      Colors.black.withOpacity(0.3),
                       Colors.transparent,
                     ],
                     begin: Alignment.bottomCenter,
@@ -249,57 +346,80 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            /// ❤️ FAVORITE BUTTON
+            /// ❤️ FLOATING FAVORITE BUTTON
             Positioned(
-              top: 8,
-              right: 8,
+              top: 10,
+              right: 10,
               child: GestureDetector(
                 onTap: () {
                   context.read<FavoritesBloc>().add(
                         ToggleFavoriteEvent(service),
                       );
                 },
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.9),
                     shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.15),
+                        blurRadius: 10,
+                      )
+                    ],
                   ),
                   child: Icon(
-                    isFav
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    color: Colors.red,
+                    isFav ? Icons.favorite : Icons.favorite_border,
+                    color: isFav ? Colors.red : Colors.black,
                     size: 20,
                   ),
                 ),
               ),
             ),
 
-            /// 🧾 TEXT INFO
+            /// 🧾 TEXT CONTENT
             Positioned(
-              left: 10,
-              right: 10,
-              bottom: 10,
+              left: 12,
+              right: 12,
+              bottom: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+
+                  /// Service Name
                   Text(
                     service.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "₹${service.price}",
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
+
+                  const SizedBox(height: 6),
+
+                  /// Price Chip
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                      ),
+                    ),
+                    child: Text(
+                      "₹${service.price}",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -308,6 +428,7 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

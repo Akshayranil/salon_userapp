@@ -3,6 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:salon_app/core/constant_colors.dart';
 import 'package:salon_app/core/custom_navigationbar.dart';
 import 'package:salon_app/features/bookings/domain/entity/booking_entity.dart';
 import 'package:salon_app/features/bookings/presentation/bloc/booking_bloc.dart';
@@ -49,7 +50,7 @@ class _BookingConfirmScreenState extends State<BookingConfirmScreen> {
   } catch (e) {
     print("Error: $e");
   }
-    _razorpay.open(options);
+    // _razorpay.open(options);
   }
 
   void _handleSuccess(PaymentSuccessResponse response) async{
@@ -76,6 +77,7 @@ if (user == null) {
   );
 
   context.read<BookingBloc>().add(CreateBookingEvent(booking));
+  await Future.delayed(Duration(milliseconds: 500));
   context.read<BookingBloc>().add(
     GetUserBookingsEvent(user.uid),
   );
@@ -337,7 +339,7 @@ Widget build(BuildContext context) {
                     onPressed: openCheckout,
                     child: const Text(
                       "Pay Now",
-                      style: TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: 16,color: AppColor.secondary),
                     ),
                   ),
                 ),
