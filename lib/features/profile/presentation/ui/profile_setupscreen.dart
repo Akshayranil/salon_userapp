@@ -1,13 +1,9 @@
 import 'dart:io'; // 🆕 NEW
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:salon_app/core/constant_colors.dart';
 import 'package:salon_app/core/custom_navigationbar.dart';
-
-import 'package:salon_app/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:salon_app/features/home/presentation/ui/home_screen.dart';
 import 'package:salon_app/features/profile/presentation/bloc/profile_bloc.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
@@ -128,16 +124,29 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     else
                       ElevatedButton(
                         onPressed: () {
-                          context.read<ProfileBloc>().add(
-                            SaveProfileEvent(
-                              uid: widget.uid,
-                              name: nameController.text.trim(),
-                              phone: phoneController.text.trim(),
-                              place: placeController.text.trim(),
-                              image: imageUrl, // 🔥 IMPORTANT (real URL)
-                            ),
-                          );
-                        },
+  final name = nameController.text.trim();
+  final phone = phoneController.text.trim();
+  final place = placeController.text.trim();
+
+  // 🔴 VALIDATION
+  if (name.isEmpty || phone.isEmpty || place.isEmpty || imageUrl.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("All fields including image are required")),
+    );
+    return;
+  }
+
+  // ✅ IF VALID → SAVE
+  context.read<ProfileBloc>().add(
+    SaveProfileEvent(
+      uid: widget.uid,
+      name: name,
+      phone: phone,
+      place: place,
+      image: imageUrl,
+    ),
+  );
+},
                         style: ElevatedButton.styleFrom(
                           foregroundColor: AppColor.secondary,
                           backgroundColor: AppColor.primary,

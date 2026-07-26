@@ -173,7 +173,7 @@ class LoginScreen extends StatelessWidget {
           } else if (state is AuthFailure) {
             ScaffoldMessenger.of(
               context,
-            ).showSnackBar(SnackBar(content: Text(state.error)));
+            ).showSnackBar(SnackBar(content: Text("You haven't created an account yet")));
           }
           // } else if (state is ProfileSaved) {
           //    Navigator.pushAndRemoveUntil(
