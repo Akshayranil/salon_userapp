@@ -16,6 +16,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserEntity> signup(String email, String password) {
+    
     return remote.signup(email, password);
   }
 

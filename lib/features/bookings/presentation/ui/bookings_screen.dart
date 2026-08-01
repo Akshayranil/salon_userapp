@@ -11,7 +11,15 @@ class BookingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final user = FirebaseAuth.instance.currentUser;
 
+    if (user != null) {
+      context.read<BookingBloc>().add(
+        GetUserBookingsEvent(user.uid),
+      );
+    }
+  });
   
 
     return Scaffold(

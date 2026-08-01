@@ -13,11 +13,12 @@ class UserModel extends UserEntity {
     super.place,
     super.image,
   });
-
+//User is build in.it contains uid,name,photo,email
   factory UserModel.fromFirebase(User user) {
     return UserModel(
       uid: user.uid,
       email: user.email ?? '',
+      
     );
   }
 
