@@ -29,5 +29,24 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
         emit(BookingFailure(e.toString()));
       }
     });
+
+    on<LoadSlotsEvent>((event, emit) async {
+  emit(BookingLoading());
+
+  try {
+    final bookedSlots = await usecase.getBookedSlots(
+      event.staffId,
+      event.date,
+    );
+
+    final availableSlots = event.staffSlots
+        .where((slot) => !bookedSlots.contains(slot))
+        .toList();
+
+    emit(SlotsLoaded(availableSlots, bookedSlots));
+  } catch (e) {
+    emit(BookingFailure(e.toString()));
+  }
+});
   }
 }

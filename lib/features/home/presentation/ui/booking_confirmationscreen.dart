@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:salon_app/core/constant_colors.dart';
 import 'package:salon_app/core/custom_navigationbar.dart';
@@ -15,11 +16,14 @@ import 'package:uuid/uuid.dart';
 class BookingConfirmScreen extends StatefulWidget {
   final dynamic service;
   final dynamic staff;
-
+  final String selectedTime;
+final String selectedDate;
   const BookingConfirmScreen({
     super.key,
     required this.service,
     required this.staff,
+    required this.selectedTime,
+required this.selectedDate,
   });
 
   @override
@@ -76,8 +80,8 @@ if (user == null) {
     staffName: widget.staff.name,
     userId: user.uid,
     amount: widget.service.price,
-    date: "2026-07-24",
-    time: "10:30 AM",
+    date: widget.selectedDate??"2026-07-24",
+    time: widget.selectedTime??"10:30 AM",
     status: "confirmed",
     fcmToken: token??"",
     userName: userName,
@@ -136,6 +140,8 @@ if (user == null) {
   // }
   @override
 Widget build(BuildContext context) {
+  final displayDate = DateFormat('dd MMMM yyyy')
+    .format(DateTime.parse(widget.selectedDate));
   return Scaffold(
     backgroundColor: Colors.grey[100],
 
@@ -269,7 +275,7 @@ Widget build(BuildContext context) {
                 ),
 
                 const SizedBox(height: 10),
-
+                
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -278,8 +284,8 @@ Widget build(BuildContext context) {
                   ),
                   child: Column(
                     children: [
-                      _rowItem("Date", "24 July 2026"),
-                      _rowItem("Time", "10:30 AM"),
+                      _rowItem("Date", displayDate),
+                      _rowItem("Time", widget.selectedTime),
                       const Divider(),
                       _rowItem("Service Price",
                           "₹${widget.service.price}"),

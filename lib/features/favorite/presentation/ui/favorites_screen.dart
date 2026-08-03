@@ -20,7 +20,7 @@ class FavoritesScreen extends StatelessWidget {
       appBar: AppBar(
         elevation: 0,
         title: const Text(
-          "Your Favorites ",
+          "My Favorites ",
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: AppColor.secondary,

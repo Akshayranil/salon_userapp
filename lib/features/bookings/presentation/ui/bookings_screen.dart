@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:salon_app/core/constant_colors.dart';
 import 'package:salon_app/features/bookings/presentation/bloc/booking_bloc.dart';
 import 'package:salon_app/features/bookings/presentation/widgets/helper_widgets.dart';
@@ -35,7 +36,8 @@ class BookingScreen extends StatelessWidget {
               itemCount: state.bookings.length,
               itemBuilder: (context, index) {
                 final b = state.bookings[index];
-
+                final formattedDate = DateFormat('dd MMM yyyy')
+      .format(DateTime.parse(b.date));
                 return TweenAnimationBuilder(
   duration: Duration(milliseconds: 500 + (index * 100)),
   tween: Tween<double>(begin: 0, end: 1),
@@ -127,7 +129,7 @@ class BookingScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: iconText(Icons.person, b.staffName)),
-                Expanded(child: iconText(Icons.calendar_today, b.date)),
+                Expanded(child: iconText(Icons.calendar_today, formattedDate)),
               ],
             ),
 

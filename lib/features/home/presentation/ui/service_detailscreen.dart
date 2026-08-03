@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_app/core/constant_colors.dart';
+import 'package:salon_app/features/bookings/presentation/ui/staff_detailscreen.dart';
 import 'package:salon_app/features/home/domain/entity/service_entity.dart';
 import 'package:salon_app/features/home/presentation/bloc/service_user_bloc.dart';
 import 'package:salon_app/features/home/presentation/ui/booking_confirmationscreen.dart';
@@ -328,10 +329,7 @@ Widget build(BuildContext context) {
                         context,
                         MaterialPageRoute(
                           builder: (_) =>
-                              BookingConfirmScreen(
-                            service: widget.service,
-                            staff: staff,
-                          ),
+                              StaffDetailScreen(staff: staff, service: widget.service)
                         ),
                       );
                     },

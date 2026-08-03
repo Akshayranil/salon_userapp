@@ -19,4 +19,11 @@ class BookingRepositoryImpl implements BookingRepository {
     final result = await remote.getUserBookings(userId);
     return result;
   }
+  @override
+Future<List<String>> getBookedSlots(String staffId, String date) {
+  return remote.getBookedSlots(
+    staffId: staffId,
+    date: date,
+  );
+}
 }

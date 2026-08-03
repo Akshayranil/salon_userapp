@@ -23,4 +23,18 @@ class BookingRemoteDataSource {
         .map((doc) => BookingModel.fromJson(doc.data()))
         .toList();
   }
+  Future<List<String>> getBookedSlots({
+  required String staffId,
+  required String date,
+}) async {
+  final snapshot = await firestore
+      .collection("bookings")
+      .where("staffId", isEqualTo: staffId)
+      .where("date", isEqualTo: date)
+      .get();
+
+  return snapshot.docs
+      .map((doc) => doc['time'] as String)
+      .toList();
+}
 }

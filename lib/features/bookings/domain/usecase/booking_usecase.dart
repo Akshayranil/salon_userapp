@@ -13,4 +13,8 @@ class BookingUsecase {
   Future<List<BookingEntity>> getUserBookings(String userId) {
     return repository.getUserBookings(userId);
   }
+
+  Future<List<String>> getBookedSlots(String staffId, String date) {
+  return repository.getBookedSlots(staffId, date);
+}
 }

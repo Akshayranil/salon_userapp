@@ -13,3 +13,15 @@ class GetUserBookingsEvent extends BookingEvent {
 
   GetUserBookingsEvent(this.userId);
 }
+
+class LoadSlotsEvent extends BookingEvent {
+  final String staffId;
+  final String date;
+  final List<String> staffSlots;
+
+  LoadSlotsEvent({
+    required this.staffId,
+    required this.date,
+    required this.staffSlots,
+  });
+}

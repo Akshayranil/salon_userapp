@@ -19,3 +19,10 @@ class BookingFailure extends BookingState {
 
   BookingFailure(this.error);
 }
+
+class SlotsLoaded extends BookingState {
+  final List<String> availableSlots;
+  final List<String> bookedSlots;
+
+  SlotsLoaded(this.availableSlots, this.bookedSlots);
+}
