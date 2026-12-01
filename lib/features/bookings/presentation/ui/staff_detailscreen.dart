@@ -91,16 +91,17 @@ Widget build(BuildContext context) {
         /// IMAGE
         Stack(
           children: [
-            Container(
-              width: double.infinity,
-              height: 260,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: NetworkImage(widget.staff.image),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
+            ClipRect(
+  child: SizedBox(
+    width: double.infinity,
+    height: 260,
+    child: Image.network(
+      widget.staff.image,
+      fit: BoxFit.cover,
+      alignment: Alignment.center,
+    ),
+  ),
+),
             Container(
               height: 260,
               decoration: BoxDecoration(

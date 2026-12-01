@@ -8,7 +8,6 @@ import 'package:salon_app/features/auth/data/datasource/auth_datasource_implemen
 import 'package:salon_app/features/auth/data/repositoy/repository_implementation.dart';
 import 'package:salon_app/features/auth/domain/usecase/auth_usecase.dart';
 import 'package:salon_app/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:salon_app/features/auth/presentation/ui/screen_login.dart';
 import 'package:salon_app/features/auth/presentation/ui/splash_screen.dart';
 import 'package:salon_app/features/bookings/data/datasource/booking_datasource.dart';
 import 'package:salon_app/features/bookings/data/repository/booking_repoimplementation.dart';
@@ -24,7 +23,6 @@ import 'package:salon_app/features/home/data/repository/serviceuser_repoimplemen
 import 'package:salon_app/features/home/domain/usecase/serviceuser_usecase.dart';
 import 'package:salon_app/features/home/presentation/bloc/service_user_bloc.dart';
 import 'package:salon_app/features/profile/data/datasource/profile_datasorceimplementation.dart';
-import 'package:salon_app/features/profile/data/datasource/profile_datasource.dart';
 import 'package:salon_app/features/profile/data/repository/profile_repositoryimpl.dart';
 import 'package:salon_app/features/profile/domain/usecase/profile_usecase.dart';
 import 'package:salon_app/features/profile/presentation/bloc/profile_bloc.dart';
