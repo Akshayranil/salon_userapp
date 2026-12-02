@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -9,6 +10,10 @@ import 'package:salon_app/features/auth/data/repositoy/repository_implementation
 import 'package:salon_app/features/auth/domain/usecase/auth_usecase.dart';
 import 'package:salon_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:salon_app/features/auth/presentation/ui/splash_screen.dart';
+import 'package:salon_app/features/beauty_assistance/data/datasource/gemini_datasource.dart';
+import 'package:salon_app/features/beauty_assistance/data/repository/beauty_repository_impl.dart';
+import 'package:salon_app/features/beauty_assistance/domain/usecase/beauty_usecase.dart';
+import 'package:salon_app/features/beauty_assistance/presentation/bloc/beauty_assistant_bloc.dart';
 import 'package:salon_app/features/bookings/data/datasource/booking_datasource.dart';
 import 'package:salon_app/features/bookings/data/repository/booking_repoimplementation.dart';
 import 'package:salon_app/features/bookings/domain/usecase/booking_usecase.dart';
@@ -31,8 +36,13 @@ import 'package:salon_app/firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform
+    options: DefaultFirebaseOptions.currentPlatform,
+    
   );
+  // Firebase App Check - Development
+await FirebaseAppCheck.instance.activate(
+  providerAndroid: AndroidDebugProvider(),
+);
 //FCM
   await FirebaseMessaging.instance.requestPermission();
 
@@ -73,6 +83,19 @@ final favoritesRemote = FavoritesRemoteDataSource(firestore);
 final favoritesRepo = FavoritesRepositoryImpl(favoritesRemote);
 
 final favoritesUseCase = FavoritesUseCase(favoritesRepo);
+
+// BEAUTY ASSISTANT SETUP
+
+final beautyAiDataSource = BeautyAiDataSource();
+
+final beautyAssistantRepository =
+    BeautyAssistantRepositoryImpl(
+  dataSource: beautyAiDataSource,
+);
+
+final sendBeautyMessage = SendBeautyMessage(
+  repository: beautyAssistantRepository,
+);
   runApp(
     MyApp(
       useCases: useCases,
@@ -81,6 +104,7 @@ final favoritesUseCase = FavoritesUseCase(favoritesRepo);
       getStaffByService: getStaffByService,
       bookingusecase: bookingusecase,
       favoritesUseCase: favoritesUseCase,
+      sendBeautyMessage: sendBeautyMessage,
     ),
   );
 }
@@ -92,6 +116,7 @@ class MyApp extends StatelessWidget {
   final GetStaffByService getStaffByService;
   final BookingUsecase bookingusecase;
   final FavoritesUseCase favoritesUseCase;
+  final SendBeautyMessage sendBeautyMessage;
   const MyApp({
     super.key,
     required this.useCases,
@@ -99,7 +124,8 @@ class MyApp extends StatelessWidget {
     required this.getServices,
     required this.getStaffByService,
     required this.bookingusecase,
-    required this.favoritesUseCase
+    required this.favoritesUseCase,
+    required this.sendBeautyMessage,
   });
 
   // This widget is the root of your application.
@@ -113,7 +139,12 @@ class MyApp extends StatelessWidget {
           create: (_) => ServiceUserBloc(getServices, getStaffByService),
         ),
         BlocProvider<BookingBloc>(create: (_)=>BookingBloc(bookingusecase)),
-        BlocProvider<FavoritesBloc>(create: (_)=>FavoritesBloc(favoritesUseCase))
+        BlocProvider<FavoritesBloc>(create: (_)=>FavoritesBloc(favoritesUseCase)),
+        BlocProvider<BeautyAssistantBloc>(
+  create: (_) => BeautyAssistantBloc(
+    sendBeautyMessage: sendBeautyMessage,
+  ),
+),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

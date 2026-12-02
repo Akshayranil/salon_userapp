@@ -117,6 +117,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_app/core/constant_colors.dart';
+import 'package:salon_app/features/beauty_assistance/presentation/ui/beauty_assistant_screen.dart';
 import 'package:salon_app/features/favorite/presentation/bloc/favorites_bloc.dart';
 import 'package:salon_app/features/home/domain/entity/service_entity.dart';
 import 'package:salon_app/features/home/presentation/bloc/service_user_bloc.dart';
@@ -137,7 +138,24 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.grey[100],
-
+      floatingActionButton: FloatingActionButton.extended(
+  backgroundColor: const Color(0xFF9B5270),
+  foregroundColor: Colors.white,
+  elevation: 5,
+  icon: const Icon(Icons.auto_awesome),
+  label: const Text(
+    'Ask Glamora AI',
+    style: TextStyle(fontWeight: FontWeight.w600),
+  ),
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const BeautyAssistantPage(),
+      ),
+    );
+  },
+),
       appBar: AppBar(
         title: Text(
           "Services",
